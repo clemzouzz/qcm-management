@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QCM Management & Éthique</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --card:#111827;
+      --muted:#94a3b8;
+      --text:#e5e7eb;
+      --accent:#22c55e;
+      --danger:#ef4444;
+      --warn:#f59e0b;
+      --border:#1f2937;
+      --btn:#0f172a;
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif}
+    body{margin:0;background:linear-gradient(180deg,#070a0f, #0b0f14);color:var(--text);min-height:100vh}
+    .wrap{max-width:980px;margin:0 auto;padding:24px}
+    .topbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .title{display:flex;flex-direction:column;gap:4px}
+    h1{margin:0;font-size:22px}
+    .sub{color:var(--muted);font-size:13px}
+    .card{background:rgba(17,24,39,.72);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{
+      background:linear-gradient(180deg, rgba(15,23,42,.9), rgba(2,6,23,.9));
+      border:1px solid var(--border);
+      color:var(--text);
+      padding:10px 14px;border-radius:12px;cursor:pointer;
+      font-weight:600;font-size:14px;
+      transition:.15s transform,.15s opacity,.15s border-color;
+      user-select:none;
+    }
+    .btn:hover{transform:translateY(-1px);border-color:#334155}
+    .btn:active{transform:translateY(0px);opacity:.9}
+    .btn.primary{border-color:rgba(34,197,94,.5)}
+    .btn.primary:hover{border-color:rgba(34,197,94,.9)}
+    .btn.ghost{background:transparent}
+    .btn.danger{border-color:rgba(239,68,68,.5)}
+    .pill{
+      padding:6px 10px;border-radius:999px;border:1px solid var(--border);
+      color:var(--muted);font-size:12px;background:rgba(2,6,23,.35)
+    }
+    .progress{
+      height:10px;background:rgba(2,6,23,.6);border:1px solid var(--border);
+      border-radius:999px;overflow:hidden
+    }
+    .bar{height:100%;width:0%;background:linear-gradient(90deg, #22c55e, #16a34a)}
+    .qhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .qtext{font-size:18px;line-height:1.35;margin:0}
+    .choices{margin-top:14px;display:grid;gap:10px}
+    .choice{
+      border:1px solid var(--border);border-radius:14px;padding:12px 12px;
+      background:rgba(2,6,23,.35);
+      cursor:pointer;display:flex;gap:10px;align-items:flex-start;
+      transition:.12s border-color,.12s transform,.12s background;
+    }
+    .choice:hover{transform:translateY(-1px);border-color:#334155}
+    .radio{
+      width:18px;height:18px;border-radius:999px;border:2px solid #475569;flex:0 0 auto;margin-top:2px;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .radio .dot{width:10px;height:10px;border-radius:999px;background:transparent}
+    .choice.selected{border-color:rgba(34,197,94,.9);background:rgba(34,197,94,.08)}
+    .choice.selected .radio{border-color:rgba(34,197,94,.95)}
+    .choice.selected .radio .dot{background:rgba(34,197,94,.95)}
+    .meta{color:var(--muted);font-size:12px;margin-top:8px}
+    .nav{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+    .right{display:flex;gap:10px;flex-wrap:wrap}
+    .hint{border-left:3px solid rgba(245,158,11,.8);padding:10px 12px;border-radius:12px;background:rgba(245,158,11,.08);color:#fde68a}
+    .ok{border-left:3px solid rgba(34,197,94,.9);background:rgba(34,197,94,.08);color:#bbf7d0}
+    .bad{border-left:3px solid rgba(239,68,68,.9);background:rgba(239,68,68,.07);color:#fecaca}
+    .grid2{display:grid;grid-template-columns:1fr;gap:12px}
+    @media(min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+    .review-item{padding:14px;border-radius:16px;border:1px solid var(--border);background:rgba(2,6,23,.35)}
+    .review-q{margin:0 0 8px 0;font-weight:700}
+    .tag{display:inline-block;padding:4px 8px;border-radius:999px;font-size:11px;border:1px solid var(--border);color:var(--muted);margin-left:8px}
+    .small{font-size:13px;color:var(--muted)}
+    .line{height:1px;background:var(--border);margin:14px 0}
+    .footer{margin-top:14px;color:var(--muted);font-size:12px}
+    .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;border:1px solid var(--border);border-bottom-color:#0b1220;background:rgba(2,6,23,.55);padding:2px 6px;border-radius:8px;color:#cbd5e1}
+    .toggle{display:flex;gap:10px;align-items:center}
+    input[type="checkbox"]{width:18px;height:18px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="title">
+        <h1>QCM — Management & Éthique</h1>
+        <div class="sub">30 questions • 1 bonne réponse • score /20 • correction à la fin</div>
+      </div>
+      <div class="row">
+        <div class="pill" id="bestPill">Meilleur score : —</div>
+        <div class="pill" id="timerPill" style="display:none;">Temps : 00:00</div>
+      </div>
+    </div>
+
+    <div style="height:14px"></div>
+
+    <!-- START -->
+    <div class="card" id="startCard">
+      <div class="grid2">
+        <div>
+          <h2 style="margin:0 0 6px 0;font-size:18px;">Mode entraînement</h2>
+          <div class="small">
+            Questions mélangées, corrections détaillées à la fin, et ta note /20.
+            <br/>Astuce : utilise <span class="kbd">←</span> / <span class="kbd">→</span> pour naviguer.
+          </div>
+
+          <div class="line"></div>
+
+          <div class="toggle">
+            <input id="shuffleToggle" type="checkbox" checked />
+            <label for="shuffleToggle">Mélanger les questions</label>
+          </div>
+
+          <div class="toggle" style="margin-top:8px;">
+            <input id="shuffleChoicesToggle" type="checkbox" checked />
+            <label for="shuffleChoicesToggle">Mélanger l’ordre des réponses</label>
+          </div>
+
+          <div class="toggle" style="margin-top:8px;">
+            <input id="timerToggle" type="checkbox" />
+            <label for="timerToggle">Activer un chrono (mode “exam”)</label>
+          </div>
+
+          <div class="footer">
+            Le quiz tourne en local, aucune donnée envoyée.
+          </div>
+        </div>
+
+        <div>
+          <div class="hint">
+            <strong>Objectif QCM :</strong> repérer la réponse la plus “pro” :
+            <br/>• structurée (méthode / étapes)
+            <br/>• factuelle (pas d’attaque / jugement)
+            <br/>• respectueuse + engageante (écoute + implication)
+          </div>
+
+          <div style="height:12px"></div>
+
+          <button class="btn primary" id="startBtn">Démarrer le QCM</button>
+          <button class="btn ghost" id="resetBestBtn" title="Efface le meilleur score">Réinitialiser meilleur score</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="card" id="quizCard" style="display:none;">
+      <div class="qhead">
+        <div style="flex:1 1 auto;min-width:260px;">
+          <div class="row" style="align-items:center;justify-content:space-between;">
+            <div class="pill" id="counter">Question 1/30</div>
+            <div class="pill" id="answered">Répondu : 0/30</div>
+          </div>
+          <div style="height:10px"></div>
+          <div class="progress"><div class="bar" id="bar"></div></div>
+          <div style="height:14px"></div>
+          <p class="qtext" id="qText">—</p>
+          <div class="meta" id="qMeta">—</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;min-width:220px;align-items:stretch;">
+          <button class="btn ghost" id="flagBtn">⭐ Marquer (réviser)</button>
+          <button class="btn danger" id="finishBtn">Terminer & Corriger</button>
+        </div>
+      </div>
+
+      <div class="choices" id="choices"></div>
+
+      <div class="nav">
+        <button class="btn" id="prevBtn">← Précédent</button>
+        <div class="right">
+          <button class="btn ghost" id="clearBtn">Effacer réponse</button>
+          <button class="btn primary" id="nextBtn">Suivant →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="card" id="resultCard" style="display:none;">
+      <h2 style="margin:0 0 10px 0;font-size:18px;">Résultats</h2>
+      <div class="row" style="align-items:center;justify-content:space-between;">
+        <div class="pill" id="scorePill">Score : —</div>
+        <div class="pill" id="gradePill">Note /20 : —</div>
+        <div class="pill" id="timePill" style="display:none;">Temps : —</div>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div id="summaryBox" class="hint"></div>
+
+      <div style="height:12px"></div>
+
+      <div class="row">
+        <button class="btn primary" id="retryBtn">Recommencer</button>
+        <button class="btn ghost" id="reviewBtn">Afficher corrections</button>
+        <button class="btn ghost" id="backHomeBtn">Retour accueil</button>
+      </div>
+
+      <div id="reviewArea" style="display:none;margin-top:14px;"></div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // ========= QUESTIONS (30) =========
+  // 1 seule bonne réponse : answerIndex
+  const QUESTIONS_BASE = [
+    {
+      topic: "Objectifs",
+      question: "Un objectif 'SMART' est surtout…",
+      choices: [
+        "Un objectif motivant mais sans indicateur pour garder de la flexibilité",
+        "Un objectif Spécifique, Mesurable, Atteignable, Réaliste, défini dans le Temps",
+        "Un objectif ambitieux, même si la date n’est pas fixée",
+        "Un objectif décidé uniquement par le manager pour éviter les débats"
+      ],
+      answerIndex: 1,
+      explanation: "SMART = Spécifique, Mesurable, Atteignable/Acceptable, Réaliste, Temporel. Un QCM piège souvent sur 'sans indicateur' ou 'sans date'."
+    },
+    {
+      topic: "Objectifs",
+      question: "Pour 'concrétiser' un objectif, le plus important est de…",
+      choices: [
+        "Le rendre public immédiatement pour mettre la pression",
+        "Clarifier le résultat attendu + critères de réussite + échéance",
+        "Le laisser volontairement flou pour s’adapter à la situation",
+        "Ne parler que des moyens et pas du résultat final"
+      ],
+      answerIndex: 1,
+      explanation: "Concrétiser = rendre observable : résultat, critères, délais (et idéalement ressources / priorités)."
+    },
+    {
+      topic: "Préparation",
+      question: "Avant d’annoncer une décision sensible, la préparation sert surtout à…",
+      choices: [
+        "Préparer une justification exhaustive pour couper toute contestation",
+        "Clarifier le message, anticiper objections et organiser le déroulé",
+        "Éviter d’impliquer l’équipe pour gagner du temps",
+        "Attendre les réactions puis improviser selon l’ambiance"
+      ],
+      answerIndex: 1,
+      explanation: "Préparer = objectif clair, messages clés, objections probables, plan d’échange."
+    },
+    {
+      topic: "Annonce décision",
+      question: "La séquence la plus efficace pour annoncer une décision est généralement…",
+      choices: [
+        "Commencer par s’excuser, puis annoncer, puis se justifier longuement",
+        "Annoncer → expliquer → impliquer (suite / mise en œuvre)",
+        "Faire voter, puis annoncer, puis discuter des raisons",
+        "Expliquer le contexte pendant longtemps, et annoncer à la fin"
+      ],
+      answerIndex: 1,
+      explanation: "En management, on évite de tourner autour : annonce claire, explication, implication sur la suite."
+    },
+    {
+      topic: "Relayer une décision",
+      question: "Relayer une décision qu’on désapprouve : la posture la plus 'pro' est de…",
+      choices: [
+        "Dire au groupe que la décision est mauvaise mais que tu n’as pas le choix",
+        "Relayer loyalement sans te disqualifier, et canaliser les questions vers la mise en œuvre",
+        "Refuser de relayer pour rester en accord avec tes valeurs",
+        "Soutenir publiquement mais saboter discrètement pour 'équilibrer'"
+      ],
+      answerIndex: 1,
+      explanation: "Tu peux exprimer des réserves en interne, mais en public tu restes aligné et constructif."
+    },
+    {
+      topic: "Délégation",
+      question: "Déléguer efficacement, c’est surtout…",
+      choices: [
+        "Transférer la tâche pour ne plus y penser",
+        "Confier une mission avec cadre (objectif, moyens, limites) + suivi",
+        "Donner uniquement des petites tâches pour garder le contrôle",
+        "Déléguer à la personne la plus disponible, peu importe ses compétences"
+      ],
+      answerIndex: 1,
+      explanation: "Délégation = responsabilisation + cadre + points de contrôle (sans micro-management)."
+    },
+    {
+      topic: "Délégation",
+      question: "Quelle formulation est la plus correcte lors d’une délégation ?",
+      choices: [
+        "Fais au mieux, on verra à la fin si ça marche",
+        "Je te confie X. Résultat attendu = Y, pour telle date, avec tels critères",
+        "Tu fais X parce que je n’ai pas le temps",
+        "Tu fais X, mais je reprendrai tout si je ne suis pas satisfait"
+      ],
+      answerIndex: 1,
+      explanation: "On clarifie ce qu’on attend (résultat + critères + délai) et on sécurise l’autonomie."
+    },
+    {
+      topic: "Contrôle valorisant",
+      question: "Le 'contrôle valorisant' vise principalement à…",
+      choices: [
+        "Piéger les erreurs pour sanctionner plus vite",
+        "Sécuriser et valoriser : vérifier les faits, aider à réussir",
+        "Éviter tout contrôle pour préserver la confiance",
+        "Remplacer la délégation par du micro-management"
+      ],
+      answerIndex: 1,
+      explanation: "Contrôler sans fliquer : orienté progrès, faits, soutien."
+    },
+    {
+      topic: "Reconnaissance",
+      question: "Une reconnaissance efficace est plutôt…",
+      choices: [
+        "Générale : 'Bravo à tous, vous êtes les meilleurs'",
+        "Spécifique et factuelle : 'Sur X, tu as fait Y, ça a eu tel impact'",
+        "Rare : sinon elle perd sa valeur",
+        "Uniquement financière : sinon ça ne compte pas"
+      ],
+      answerIndex: 1,
+      explanation: "Le QCM aime : spécifique, sincère, liée à des faits/impacts."
+    },
+    {
+      topic: "Écoute active",
+      question: "L’écoute active consiste notamment à…",
+      choices: [
+        "Couper vite pour donner une solution",
+        "Reformuler, questionner ouvertement, laisser des silences utiles",
+        "Se taire totalement sans réagir",
+        "Montrer qu’on sait déjà ce que l’autre va dire"
+      ],
+      answerIndex: 1,
+      explanation: "Écoute active = comprendre, faire préciser, reformuler, sans juger."
+    },
+    {
+      topic: "Assertivité",
+      question: "La méthode DESC sert à…",
+      choices: [
+        "Gagner un conflit en prouvant que l’autre a tort",
+        "Exprimer un message clairement sans agressivité : Décrire, Exprimer, Spécifier, Conclure",
+        "Éviter de dire ce qu’on pense pour préserver l’ambiance",
+        "Sanctionner plus rapidement"
+      ],
+      answerIndex: 1,
+      explanation: "DESC structure un recadrage ou une demande sans attaque."
+    },
+    {
+      topic: "Objection",
+      question: "Le 'quitus' est une technique utilisée pour…",
+      choices: [
+        "Ignorer l’objection et avancer",
+        "Clarifier l’objection via une contre-question pour traiter le vrai frein",
+        "Contredire immédiatement l’interlocuteur",
+        "Changer de sujet pour éviter la tension"
+      ],
+      answerIndex: 1,
+      explanation: "Quitus : sortir du 'oui mais…' en faisant formuler précisément le blocage."
+    },
+    {
+      topic: "Consensus actif",
+      question: "Le 'consensus actif' (feu tricolore) sert à…",
+      choices: [
+        "Obtenir l’unanimité obligatoire",
+        "Mesurer l’adhésion (vert/orange/rouge) et traiter les blocages avant décision",
+        "Remplacer le rôle du manager par un vote",
+        "Éviter les discussions"
+      ],
+      answerIndex: 1,
+      explanation: "But : décider avec adhésion suffisante, sans rester bloqué."
+    },
+    {
+      topic: "Négociation groupe",
+      question: "Face à un groupe, une bonne pratique pour convaincre est de…",
+      choices: [
+        "Répondre à la personne la plus agressive et ignorer les autres",
+        "Reformuler les objections, traiter les points clés, garder un cadre",
+        "Rentrer dans un duel argumentatif",
+        "Imposer la décision sans explication"
+      ],
+      answerIndex: 1,
+      explanation: "On gère la dynamique : cadre + écoute + réponses structurées."
+    },
+    {
+      topic: "Recadrage",
+      question: "Dans un entretien de recadrage, la meilleure base est…",
+      choices: [
+        "Des jugements ('tu es négligent')",
+        "Des faits observables + conséquences + attentes",
+        "Des menaces immédiates",
+        "Des comparaisons avec les collègues"
+      ],
+      answerIndex: 1,
+      explanation: "Recadrage propre = factuel, clair, orienté attentes."
+    },
+    {
+      topic: "Recadrage",
+      question: "Avant de formaliser/sanctionner, on privilégie généralement…",
+      choices: [
+        "Rien, il faut taper fort dès la première fois",
+        "Des échanges progressifs (informels) pour corriger tôt",
+        "Une mise à l’écart immédiate",
+        "Un mail public pour faire exemple"
+      ],
+      answerIndex: 1,
+      explanation: "Le recadrage se fait souvent par paliers, et le formel vient après."
+    },
+    {
+      topic: "Entretien développement",
+      question: "Le but principal d’un entretien de développement est de…",
+      choices: [
+        "Noter la performance pour l’augmenter",
+        "Faire progresser la personne (compétences, objectifs, plan d’action)",
+        "Remplacer le recadrage",
+        "Éviter de parler des difficultés"
+      ],
+      answerIndex: 1,
+      explanation: "Développement = projection, progression, plan concret."
+    },
+    {
+      topic: "Changement",
+      question: "En conduite du changement, une réaction 'normale' au début est…",
+      choices: [
+        "Une adhésion immédiate de 100% si la décision est bonne",
+        "Des résistances / émotions : il faut accompagner et clarifier",
+        "Une neutralité totale",
+        "Un refus définitif qui ne bouge jamais"
+      ],
+      answerIndex: 1,
+      explanation: "Le QCM teste souvent que résistance = normale, à traiter par accompagnement."
+    },
+    {
+      topic: "Changement",
+      question: "Le rôle du manager dans le changement est surtout de…",
+      choices: [
+        "Faire comme si de rien n’était",
+        "Donner du sens, écouter, cadrer, et soutenir la mise en œuvre",
+        "Laisser l’équipe se débrouiller",
+        "Promettre des choses irréalistes pour motiver"
+      ],
+      answerIndex: 1,
+      explanation: "Sens + écoute + cadre + support : combo gagnant."
+    },
+    {
+      topic: "Conflits",
+      question: "Arbitrer un conflit, c’est d’abord…",
+      choices: [
+        "Trouver qui a raison",
+        "Sécuriser l’échange, traiter les faits et trouver une sortie",
+        "Prendre parti pour le plus performant",
+        "Ignorer jusqu’à ce que ça passe"
+      ],
+      answerIndex: 1,
+      explanation: "Arbitrage = neutralité + faits + solution."
+    },
+    {
+      topic: "Conflits",
+      question: "Quelle phrase est la plus adaptée en gestion de conflit ?",
+      choices: [
+        "Tu exagères, ce n’est pas grave",
+        "Je propose qu’on reprenne les faits et qu’on définisse une solution acceptable",
+        "Je suis d’accord avec l’un de vous, l’autre doit s’adapter",
+        "On en reparle quand vous serez calmés"
+      ],
+      answerIndex: 1,
+      explanation: "On recadre sur faits + solution + règles."
+    },
+    {
+      topic: "Rigueur & convivialité",
+      question: "Maintenir l’équilibre rigueur/convivialité signifie…",
+      choices: [
+        "Être sympa, donc éviter les exigences",
+        "Être exigeant avec respect : cadre clair + relation saine",
+        "Être rigide pour ne pas perdre d’autorité",
+        "Faire confiance, donc ne jamais contrôler"
+      ],
+      answerIndex: 1,
+      explanation: "Ni laxisme ni autoritarisme : exigence respectueuse."
+    },
+    {
+      topic: "Éthique",
+      question: "Dans une posture 'éthique', un manager évite surtout…",
+      choices: [
+        "D’être clair sur les critères",
+        "De manipuler (flatterie, promesses intenables, injustice)",
+        "De reconnaître les efforts",
+        "De déléguer"
+      ],
+      answerIndex: 1,
+      explanation: "Éthique = transparence, justice, respect, responsabilité."
+    },
+    {
+      topic: "Éthique",
+      question: "Lequel est un exemple d’équité (éthique) ?",
+      choices: [
+        "Appliquer la même règle sans tenir compte des contextes",
+        "Appliquer des critères identiques et explicites, en tenant compte des contraintes réelles",
+        "Donner plus à celui qui se plaint le plus",
+        "Changer les règles selon l’humeur"
+      ],
+      answerIndex: 1,
+      explanation: "Équité = critères stables + prise en compte du réel (pas arbitraire)."
+    },
+    {
+      topic: "Annonce décision",
+      question: "Après l’annonce d’une décision, la meilleure suite est…",
+      choices: [
+        "Couper court : 'c’est comme ça'",
+        "Impliquer sur la mise en œuvre : qui fait quoi, quand, comment",
+        "Ouvrir un débat pour revenir sur la décision",
+        "Reporter toutes les questions"
+      ],
+      answerIndex: 1,
+      explanation: "Impliquer = transformer en plan d’action (responsabilisation)."
+    },
+    {
+      topic: "Écoute active",
+      question: "Quelle réponse illustre une reformulation ?",
+      choices: [
+        "Tu devrais faire autrement",
+        "Si je comprends bien, ton point principal est… c’est ça ?",
+        "C’est faux",
+        "On verra plus tard"
+      ],
+      answerIndex: 1,
+      explanation: "Reformulation = vérifier la compréhension sans jugement."
+    },
+    {
+      topic: "Délégation",
+      question: "Le principal risque d’une délégation 'mal faite' est…",
+      choices: [
+        "Que le manager ne soit plus manager",
+        "Flou → erreurs, stress, et perte de confiance",
+        "Que l’équipe devienne trop autonome",
+        "Que le travail soit toujours mieux fait"
+      ],
+      answerIndex: 1,
+      explanation: "Délégation floue = interprétations + reproches + tensions."
+    },
+    {
+      topic: "Contrôle valorisant",
+      question: "Quel exemple correspond le mieux à un contrôle valorisant ?",
+      choices: [
+        "Pourquoi tu n’as pas fait ce que je voulais ?",
+        "Où en es-tu ? Qu’est-ce qui est déjà fait ? Qu’est-ce qui bloque ?",
+        "Tu m’as déçu",
+        "Je vais vérifier tout ton travail ligne par ligne"
+      ],
+      answerIndex: 1,
+      explanation: "On questionne factuellement, on aide à réussir."
+    },
+    {
+      topic: "Assertivité",
+      question: "Dans DESC, 'Spécifier' signifie…",
+      choices: [
+        "Accuser la personne",
+        "Dire concrètement ce que tu demandes / attends maintenant",
+        "Raconter le contexte en détail",
+        "Conclure par une sanction"
+      ],
+      answerIndex: 1,
+      explanation: "Spécifier = demande/attente précise (comportement attendu)."
+    },
+    {
+      topic: "Consensus actif",
+      question: "Dans le feu tricolore, un 'orange' signifie plutôt…",
+      choices: [
+        "Refus total",
+        "Accord avec réserves / besoin d’ajustements",
+        "Accord total",
+        "Indifférence"
+      ],
+      answerIndex: 1,
+      explanation: "Orange = ok mais… à traiter avant d’avancer."
+    },
+    {
+      topic: "Recadrage",
+      question: "Une phrase de recadrage correcte serait plutôt…",
+      choices: [
+        "Tu es irresponsable",
+        "J’ai constaté X (fait). L’impact est Y. J’attends Z à partir de maintenant.",
+        "Tout le monde fait mieux que toi",
+        "Si ça continue, tu es fini"
+      ],
+      answerIndex: 1,
+      explanation: "Faits + impact + attente : c’est propre, clair, défendable."
+    },
+    {
+      topic: "Négociation",
+      question: "Quand une objection arrive en réunion, la meilleure réaction est…",
+      choices: [
+        "La contredire immédiatement",
+        "La clarifier (quitus/reformulation) puis répondre de façon structurée",
+        "L’ignorer pour ne pas perdre de temps",
+        "Faire une blague pour changer de sujet"
+      ],
+      answerIndex: 1,
+      explanation: "Clarifier → traiter le vrai point → réponse structurée."
+    }
+  ];
+
+  // ========= UTILS =========
+  const $ = (id) => document.getElementById(id);
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function pad2(n){ return String(n).padStart(2,'0'); }
+
+  // ========= STATE =========
+  let questions = [];
+  let idx = 0;
+  let answers = [];     // user selected index per question (in rendered order)
+  let flags = [];       // boolean
+  let startedAt = null;
+  let timerInterval = null;
+
+  // ========= BEST SCORE =========
+  const BEST_KEY = "qcm_mgmt_best_v1";
+  function loadBest() {
+    const raw = localStorage.getItem(BEST_KEY);
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch { return null; }
+  }
+  function saveBest(obj) {
+    localStorage.setItem(BEST_KEY, JSON.stringify(obj));
+  }
+  function updateBestPill() {
+    const b = loadBest();
+    if (!b) { $("bestPill").textContent = "Meilleur score : —"; return; }
+    $("bestPill").textContent = `Meilleur score : ${b.score}/${b.total} (${b.grade20}/20)`;
+  }
+
+  // ========= BUILD QUIZ =========
+  function buildQuiz() {
+    const doShuffleQ = $("shuffleToggle").checked;
+    const doShuffleC = $("shuffleChoicesToggle").checked;
+
+    let q = QUESTIONS_BASE.map((qq, i) => ({...qq, _id:i}));
+
+    if (doShuffleQ) q = shuffle(q);
+
+    // For each question, optionally shuffle choices but keep correct mapping
+    questions = q.map(qq => {
+      if (!doShuffleC) return {...qq, _map: qq.choices.map((_,i)=>i)};
+      const indices = shuffle(qq.choices.map((_,i)=>i));
+      const newChoices = indices.map(i => qq.choices[i]);
+      const newAnswerIndex = indices.indexOf(qq.answerIndex);
+      return {
+        ...qq,
+        choices: newChoices,
+        answerIndex: newAnswerIndex,
+        _map: indices
+      };
+    });
+
+    idx = 0;
+    answers = new Array(questions.length).fill(null);
+    flags = new Array(questions.length).fill(false);
+  }
+
+  // ========= TIMER =========
+  function startTimer() {
+    startedAt = Date.now();
+    $("timerPill").style.display = "inline-block";
+    $("timerPill").textContent = "Temps : 00:00";
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      const ms = Date.now() - startedAt;
+      const s = Math.floor(ms/1000);
+      const mm = Math.floor(s/60);
+      const ss = s % 60;
+      $("timerPill").textContent = `Temps : ${pad2(mm)}:${pad2(ss)}`;
+    }, 250);
+  }
+  function stopTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  function getElapsed() {
+    if (!startedAt) return null;
+    const ms = Date.now() - startedAt;
+    const s = Math.floor(ms/1000);
+    const mm = Math.floor(s/60);
+    const ss = s % 60;
+    return { ms, text:`${pad2(mm)}:${pad2(ss)}` };
+  }
+
+  // ========= RENDER =========
+  function render() {
+    const q = questions[idx];
+    $("counter").textContent = `Question ${idx+1}/${questions.length}`;
+    const answeredCount = answers.filter(a => a !== null).length;
+    $("answered").textContent = `Répondu : ${answeredCount}/${questions.length}`;
+    $("bar").style.width = `${Math.round(((idx+1)/questions.length)*100)}%`;
+
+    $("qText").textContent = q.question;
+    $("qMeta").textContent = `Thème : ${q.topic}${flags[idx] ? " • ⭐ Marquée" : ""}`;
+
+    $("choices").innerHTML = "";
+    q.choices.forEach((label, i) => {
+      const div = document.createElement("div");
+      div.className = "choice" + (answers[idx] === i ? " selected" : "");
+      div.innerHTML = `
+        <div class="radio"><div class="dot"></div></div>
+        <div style="flex:1 1 auto;">
+          <div style="font-weight:600">${label}</div>
+        </div>
+      `;
+      div.addEventListener("click", () => {
+        answers[idx] = i;
+        render();
+      });
+      $("choices").appendChild(div);
+    });
+
+    $("prevBtn").disabled = (idx === 0);
+    $("nextBtn").textContent = (idx === questions.length-1) ? "Finir →" : "Suivant →";
+  }
+
+  function showQuiz() {
+    $("startCard").style.display = "none";
+    $("resultCard").style.display = "none";
+    $("quizCard").style.display = "block";
+    render();
+  }
+
+  function showStart() {
+    $("quizCard").style.display = "none";
+    $("resultCard").style.display = "none";
+    $("startCard").style.display = "block";
+  }
+
+  function showResults() {
+    $("quizCard").style.display = "none";
+    $("startCard").style.display = "none";
+    $("resultCard").style.display = "block";
+  }
+
+  // ========= SCORE & REVIEW =========
+  function computeScore() {
+    let score = 0;
+    const wrong = [];
+    const blank = [];
+    questions.forEach((q, i) => {
+      if (answers[i] === null) { blank.push(i); return; }
+      if (answers[i] === q.answerIndex) score++;
+      else wrong.push(i);
+    });
+    const total = questions.length;
+    const grade20 = Math.round((score/total)*20*10)/10; // 1 decimal
+    return { score, total, grade20, wrong, blank };
+  }
+
+  function buildSummary(res) {
+    const { score, total, grade20, wrong, blank } = res;
+
+    const flagged = flags.map((f,i)=>f?i:null).filter(v=>v!==null);
+    let msg = `<strong>Ton score :</strong> ${score}/${total} • <strong>Note :</strong> ${grade20}/20<br/>`;
+
+    if (blank.length) msg += `• Non répondu : <strong>${blank.length}</strong><br/>`;
+    if (wrong.length) msg += `• Erreurs : <strong>${wrong.length}</strong><br/>`;
+    if (flagged.length) msg += `• Questions marquées ⭐ : <strong>${flagged.length}</strong> (bon pour revoir)<br/>`;
+
+    // Conseils rapides
+    let tip = "";
+    if (grade20 >= 16) tip = "Très bon niveau. Fais 1 à 2 sessions supplémentaires pour sécuriser.";
+    else if (grade20 >= 12) tip = "Correct. Revois surtout tes erreurs : ce sont souvent des confusions de méthode.";
+    else tip = "À renforcer. Revois d’abord les modèles (SMART, DESC, quitus, annonce décision, consensus).";
+
+    msg += `<div style="margin-top:10px" class="ok"><strong>Conseil :</strong> ${tip}</div>`;
+    return msg;
+  }
+
+  function buildReview() {
+    const area = $("reviewArea");
+    area.innerHTML = "";
+    questions.forEach((q, i) => {
+      const user = answers[i];
+      const correct = q.answerIndex;
+      const isBlank = (user === null);
+      const isOk = (user === correct);
+
+      const item = document.createElement("div");
+      item.className = "review-item";
+      const tag = isBlank ? `<span class="tag">Non répondu</span>` : (isOk ? `<span class="tag" style="color:#bbf7d0">Correct</span>` : `<span class="tag" style="color:#fecaca">Faux</span>`);
+      const star = flags[i] ? `<span class="tag">⭐ Marquée</span>` : "";
+
+      const userText = isBlank ? "—" : q.choices[user];
+      const correctText = q.choices[correct];
+
+      item.innerHTML = `
+        <p class="review-q">${i+1}. ${q.question} ${tag} ${star}</p>
+        <div class="${isOk ? "ok" : (isBlank ? "hint" : "bad")}" style="padding:10px 12px;border-radius:12px;">
+          <div><strong>Ta réponse :</strong> ${userText}</div>
+          <div style="margin-top:6px;"><strong>Bonne réponse :</strong> ${correctText}</div>
+          <div style="margin-top:8px;color:inherit;opacity:.95;"><strong>Pourquoi :</strong> ${q.explanation}</div>
+          <div style="margin-top:8px;" class="small">Thème : ${q.topic}</div>
+        </div>
+      `;
+      area.appendChild(item);
+    });
+  }
+
+  function finish() {
+    stopTimer();
+    const res = computeScore();
+
+    $("scorePill").textContent = `Score : ${res.score}/${res.total}`;
+    $("gradePill").textContent = `Note /20 : ${res.grade20}/20`;
+
+    const elapsed = getElapsed();
+    if (elapsed) {
+      $("timePill").style.display = "inline-block";
+      $("timePill").textContent = `Temps : ${elapsed.text}`;
+    } else {
+      $("timePill").style.display = "none";
+    }
+
+    $("summaryBox").innerHTML = buildSummary(res);
+    $("reviewArea").style.display = "none";
+    $("reviewBtn").textContent = "Afficher corrections";
+
+    // Save best score
+    const best = loadBest();
+    const newBest = { score: res.score, total: res.total, grade20: res.grade20 };
+    if (!best || (res.score > best.score) || (res.score === best.score && res.grade20 > best.grade20)) {
+      saveBest(newBest);
+    }
+    updateBestPill();
+
+    showResults();
+  }
+
+  // ========= EVENTS =========
+  $("startBtn").addEventListener("click", () => {
+    buildQuiz();
+    if ($("timerToggle").checked) startTimer();
+    else {
+      startedAt = null;
+      $("timerPill").style.display = "none";
+    }
+    showQuiz();
+  });
+
+  $("resetBestBtn").addEventListener("click", () => {
+    localStorage.removeItem(BEST_KEY);
+    updateBestPill();
+    alert("Meilleur score réinitialisé.");
+  });
+
+  $("prevBtn").addEventListener("click", () => {
+    if (idx > 0) { idx--; render(); }
+  });
+
+  $("nextBtn").addEventListener("click", () => {
+    if (idx < questions.length - 1) { idx++; render(); }
+    else finish();
+  });
+
+  $("clearBtn").addEventListener("click", () => {
+    answers[idx] = null;
+    render();
+  });
+
+  $("flagBtn").addEventListener("click", () => {
+    flags[idx] = !flags[idx];
+    render();
+  });
+
+  $("finishBtn").addEventListener("click", () => {
+    // petite confirmation
+    const left = answers.filter(a => a === null).length;
+    const msg = left ? `Il te reste ${left} question(s) sans réponse. Terminer quand même ?` : "Terminer et corriger ?";
+    if (confirm(msg)) finish();
+  });
+
+  $("retryBtn").addEventListener("click", () => {
+    buildQuiz();
+    if ($("timerToggle").checked) startTimer();
+    else {
+      startedAt = null;
+      $("timerPill").style.display = "none";
+    }
+    showQuiz();
+  });
+
+  $("reviewBtn").addEventListener("click", () => {
+    const area = $("reviewArea");
+    if (area.style.display === "none") {
+      buildReview();
+      area.style.display = "block";
+      $("reviewBtn").textContent = "Masquer corrections";
+      area.scrollIntoView({behavior:"smooth", block:"start"});
+    } else {
+      area.style.display = "none";
+      $("reviewBtn").textContent = "Afficher corrections";
+    }
+  });
+
+  $("backHomeBtn").addEventListener("click", () => {
+    stopTimer();
+    startedAt = null;
+    $("timerPill").style.display = "none";
+    showStart();
+  });
+
+  // keyboard nav
+  window.addEventListener("keydown", (e) => {
+    if ($("quizCard").style.display === "none") return;
+    if (e.key === "ArrowLeft") $("prevBtn").click();
+    if (e.key === "ArrowRight") $("nextBtn").click();
+    if (e.key >= "1" && e.key <= "4") {
+      const k = parseInt(e.key, 10) - 1;
+      if (questions[idx] && questions[idx].choices[k] !== undefined) {
+        answers[idx] = k;
+        render();
+      }
+    }
+  });
+
+  // init
+  updateBestPill();
+})();
+</script>
+</body>
+</html>
